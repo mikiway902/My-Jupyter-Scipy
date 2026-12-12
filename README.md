@@ -21,6 +21,19 @@ flowchart LR
   D --> E
 ```
 
+## Стек
+
+| Задача | Решение |
+|---|---|
+| Воспроизводимое окружение | [Dockerfile](Dockerfile) расширяет образ `quay.io/jupyter/scipy-notebook:python-3.11`. [Docker Compose](docker-compose.yml) подключает рабочую папку и задаёт локальный порт. |
+| Запуск в Windows | [start.bat](start.bat) создаёт окружение Python 3.12. NumPy и SciPy нужны для вычислений, SymPy — для символьных преобразований, Matplotlib и seaborn — для графиков. |
+| Ноутбуки и таблицы | JupyterLab и Jupytext обеспечивают работу с ноутбуками и их текстовыми версиями. pandas и openpyxl используются для таблиц Excel. |
+
+## Литература и документация
+
+- Базовый образ описан в [каталоге Jupyter Docker Stacks](https://jupyter-docker-stacks.readthedocs.io/en/latest/using/selecting.html). В Dockerfile видно, какие расширения добавлены поверх него.
+- Источники пакетов — [conda-forge](https://conda-forge.org/) для контейнера и [PyPI](https://pypi.org/) для установки через pip. Настройки Black и isort приведены в [pyproject.toml](pyproject.toml), параметры редактора — в [overrides.json](overrides.json).
+
 ## Проверка после запуска
 
 Откройте новый ноутбук в рабочей папке. Эта ячейка записывает значение в книгу Excel в памяти и сразу проверяет его чтение. Файлы на диске не создаются.
