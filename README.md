@@ -1,7 +1,47 @@
-# My-Jupyter-Scipy
+# JupyterLab для инженерных расчётов
 
-JupyterLab (scipy-notebook, Python 3.11) в Docker. Внутри: git, автоформатирование
-при сохранении (black + isort), jupytext, LSP-автодополнение.
+Готовое окружение для работы с ноутбуками, научными библиотеками и Excel. Можно запустить JupyterLab в контейнере или создать локальное окружение Python в Windows. В обоих случаях ноутбуки лежат в одной папке [work](work/).
+
+**[Windows без Docker](#запуск-без-docker)** · [Docker Compose](#первый-запуск) · [Команды управления](#повседневное-использование) · [Настройки редактора](overrides.json)
+
+## Что уже настроено
+
+| Вариант | Окружение | Как запустить |
+|---|---|---|
+| Windows | Python 3.12 и локальная `.venv` | [start.bat](start.bat) создаёт окружение при первом запуске |
+| Docker | [Образ scipy-notebook с Python 3.11](Dockerfile) | [Compose](docker-compose.yml) подключает рабочую папку и открывает порт на `127.0.0.1` |
+
+Для работы с кодом установлены Git, Jupytext, LSP и расширение времени выполнения ячеек. Black и isort форматируют код при сохранении. Для чтения и записи файлов `.xlsx` в оба варианта включён openpyxl.
+
+```mermaid
+flowchart LR
+  A["Windows · start.bat"] --> B["JupyterLab в .venv"]
+  C["Docker Compose"] --> D["JupyterLab в контейнере"]
+  B --> E["work/ · ноутбуки и таблицы"]
+  D --> E
+```
+
+## Проверка после запуска
+
+Откройте новый ноутбук в рабочей папке. Эта ячейка записывает значение в книгу Excel в памяти и сразу проверяет его чтение. Файлы на диске не создаются.
+
+```python
+from io import BytesIO
+
+import pandas as pd
+
+table = pd.DataFrame({"value": [42]})
+buffer = BytesIO()
+table.to_excel(buffer, engine="openpyxl", index=False)
+buffer.seek(0)
+assert pd.read_excel(buffer, engine="openpyxl").equals(table)
+```
+
+## Что можно улучшить
+
+- Сверять список библиотек в `start.bat` и `Dockerfile` автоматически, чтобы при добавлении пакета обновлялись оба варианта.
+- Добавить небольшой пример с исходными данными, графиком и выгрузкой в Excel.
+- Проверять запуск на чистой Windows и повторное подключение папки `work` после пересборки контейнера.
 
 ## Запуск без Docker
 
@@ -9,8 +49,7 @@ JupyterLab (scipy-notebook, Python 3.11) в Docker. Внутри: git, авто�
 при первом запуске создаётся `.venv` и ставятся пакеты (несколько минут), дальше
 JupyterLab сразу открывается в браузере в папке `work/`. Закрыть: Ctrl+C в окне консоли.
 
-Добавить пакет: впишите его в список в `start.bat` и удалите папку `.venv` (пересоздастся
-при следующем запуске) или поставьте вручную: `.venv\Scripts\pip install <пакет>`.
+Чтобы добавить пакет в текущее окружение, выполните `.venv\Scripts\python -m pip install <пакет>`. Для будущих установок добавьте его также в список в `start.bat`.
 
 ## Требования (Docker)
 
