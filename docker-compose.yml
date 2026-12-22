@@ -16,7 +16,7 @@ services:
       # Настройки git (имя, email) храним в общей папке, чтобы не терялись
       - GIT_CONFIG_GLOBAL=/home/jovyan/work/.gitconfig
     volumes:
-      # Папка work на Windows = /home/jovyan/work в контейнере
-      - ./work:/home/jovyan/work
+      # Общая рабочая папка; :Z назначает приватную SELinux-метку на Fedora/Podman.
+      - ./work:/home/jovyan/work:Z
     # Jupyter сразу открывается в общей папке
     command: start-notebook.py --ServerApp.root_dir=/home/jovyan/work
